@@ -19,7 +19,7 @@ export const getClipboardTexts = async(): Promise<string[]> => {
 
 /**
  * 开始监听剪贴板变化
- * 只有持有 READ_CLIPBOARD 后台读取能力（可由 Shizuku 放开）时，后台复制才能收到事件
+ * 只有持有 READ_CLIPBOARD 后台读取能力时，后台复制才能收到事件
  */
 export const startClipboardWatch = async(): Promise<boolean> => {
   if (!LhClipboard) return false

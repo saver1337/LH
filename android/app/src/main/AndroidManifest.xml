@@ -11,18 +11,7 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- Shizuku 授权用，仅声明不加弹窗申请 -->
-    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <uses-permission android:name="android.permission.READ_CLIPBOARD_IN_BACKGROUND" tools:ignore="ProtectedPermissions" />
-
-    <!-- Android 11+ 需要显式声明才能探测到 Shizuku -->
-    <queries>
-      <package android:name="moe.shizuku.privileged.api" />
-    </queries>
-
-    <!-- Shizuku api 的 aar 自己声明了 minSdk 24，本项目最低支持 21。
-         低版本系统走不到 Shizuku 分支，这里强制放行合并，否则整个 App 的 minSdk 会被抬到 24 -->
-    <uses-sdk tools:overrideLibrary="rikka.shizuku.api,rikka.shizuku.shared,rikka.shizuku.aidl" />
 
     <application
       android:name=".MainApplication"
@@ -34,12 +23,6 @@
       android:allowBackup="false"
       android:theme="@style/AppTheme"
       tools:targetApi="n">
-
-      <!-- Shizuku v13 靠这个标记判断客户端支持新协议；它本来由 dev.rikka.shizuku:provider
-           的 manifest 合并进来，这里自实现 provider 后必须手写，否则服务端不会推送 binder -->
-      <meta-data
-        android:name="moe.shizuku.client.V3_SUPPORT"
-        android:value="true" />
 
       <activity
         android:name=".MainActivity"
@@ -110,15 +93,6 @@
           <data android:pathSuffix=".lxmc" tools:targetApi="s" />
         </intent-filter>
       </activity>
-
-      <!-- Shizuku 通过该 provider 把 binder 交给本应用，authority 必须是 applicationId.shizuku -->
-      <provider
-        android:name="cn.toside.music.mobile.shizuku.LhShizukuProvider"
-        android:authorities="${applicationId}.shizuku"
-        android:enabled="true"
-        android:exported="true"
-        android:multiprocess="false"
-        android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
       <!-- Define a FileProvider for API24+ -->
       <!-- note this is the authority name used by other modules like rn-fetch-blob, easy to have conflicts -->
