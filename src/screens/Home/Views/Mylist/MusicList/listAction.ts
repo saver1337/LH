@@ -76,12 +76,12 @@ export const handleShare = (musicInfo: SelectInfo['musicInfo']) => {
 
 export const handleDownload = async(musicInfo: SelectInfo['musicInfo'], selection: DownloadSelection) => {
   if (musicInfo.source == 'local') return
-  if (isMusicDownloading(musicInfo as LH.Music.MusicInfoOnline)) {
+  if (isMusicDownloading(musicInfo)) {
     toast(global.i18n.t('download_start', { name: musicInfo.name }))
     return
   }
   try {
-    await downloadMusicToLocal(musicInfo as LH.Music.MusicInfoOnline, selection)
+    await downloadMusicToLocal(musicInfo, selection)
   } catch (err) {
     console.error(err)
     toast(err instanceof Error && err.message ? err.message : global.i18n.t('download_failed'), 'long')
