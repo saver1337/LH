@@ -4,6 +4,8 @@ on:
   pull_request:
     branches:
       - dev
+  # 允许在任意分支手动触发，便于特性分支自查
+  workflow_dispatch:
 
 jobs:
   test:
