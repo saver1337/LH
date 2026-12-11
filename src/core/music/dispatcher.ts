@@ -102,7 +102,7 @@ const withTimeout = async<T>(promise: Promise<T>, timeout: number, key: string):
  * 并发抢答，返回第一个有效结果。全部失败时抛带 errors 的错误。
  * 已经进入冷却的候选会被跳过，不产生任何请求。
  */
-export const staircaseRace = async<T>(tasks: RaceTask<T>[], options: RaceOptions = {}): Promise<RaceResult<T>> => {
+export const staircaseRace = async<T>(tasks: Array<RaceTask<T>>, options: RaceOptions = {}): Promise<RaceResult<T>> => {
   const gap = options.gap ?? STAGGER_GAP
   const timeout = options.timeout ?? TASK_TIMEOUT
   const runnable = tasks

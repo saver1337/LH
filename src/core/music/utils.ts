@@ -404,15 +404,14 @@ export const handleGetOnlineMusicUrl = async({ musicInfo, quality, onToggleSourc
   // 快速换源：原源取链期间并行预取搜索结果，原源失败后直接进入阶梯竞速，省掉搜索等待
   let prefetchPromise: Promise<LH.Music.MusicInfoOnline[]> | null = null
   let prefetchTimer: number | null = null
-  const startPrefetch = () => {
-    if (prefetchPromise) return prefetchPromise
+  const startPrefetch = async() => {
     if (prefetchTimer != null) {
       BackgroundTimer.clearTimeout(prefetchTimer)
       prefetchTimer = null
     }
     // 搜索失败按"没有替代源"处理，把原始错误抛给上层更有意义
-    prefetchPromise = getOtherSource(musicInfo).catch((): LH.Music.MusicInfoOnline[] => [])
-    return prefetchPromise
+    if (!prefetchPromise) prefetchPromise = getOtherSource(musicInfo).catch((): LH.Music.MusicInfoOnline[] => [])
+    return await prefetchPromise
   }
   prefetchTimer = BackgroundTimer.setTimeout(() => {
     prefetchTimer = null
