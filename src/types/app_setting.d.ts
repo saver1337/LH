@@ -132,6 +132,11 @@ declare global {
       'player.playQuality': LH.Quality
 
       /**
+       * 取链失败换源时是否并发抢答（关闭后回退为逐个串行尝试）
+       */
+      'player.fastToggleSource': boolean
+
+      /**
        * 启动软件时是否恢复上次播放进度
        */
       'player.isSavePlayTime': boolean

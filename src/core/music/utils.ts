@@ -11,6 +11,7 @@ import settingState from '@/store/setting/state'
 import { requestMsg } from '@/utils/message'
 import BackgroundTimer from 'react-native-background-timer'
 import { apis } from '@/utils/musicSdk/api-source'
+import { findRaceError, staircaseRace, type RaceTask } from './dispatcher'
 
 
 const getOtherSourcePromises = new Map()
@@ -281,6 +282,76 @@ export const getOnlineOtherSourceMusicUrl = async({ musicInfos, quality, onToggl
 }
 
 /**
+ * 替代源取链（阶梯并发版）：候选按匹配度顺序发射，首个有效链接胜出。
+ * 候选筛选与音质语义和串行版一致，只是把 N 次往返压成 1~2 次。
+ */
+export const getOnlineOtherSourceMusicUrlFast = async({ musicInfos, quality, onToggleSource, isRefresh, retryedSource = [] }: {
+  musicInfos: LH.Music.MusicInfoOnline[]
+  quality?: LH.Quality
+  onToggleSource: (musicInfo?: LH.Music.MusicInfoOnline) => void
+  isRefresh: boolean
+  retryedSource?: LH.OnlineSource[]
+}): Promise<{
+  url: string
+  musicInfo: LH.Music.MusicInfoOnline
+  quality: LH.Quality
+  isFromCache: boolean
+}> => {
+  const candidates: Array<{ musicInfo: LH.Music.MusicInfoOnline, quality: LH.Quality }> = []
+  // 每个源只取匹配度最高的那一首，和串行版的 retryedSource 语义一致
+  const tried = new Set<LH.OnlineSource>(retryedSource)
+  for (const musicInfo of musicInfos) {
+    if (tried.has(musicInfo.source)) continue
+    tried.add(musicInfo.source)
+    if (!assertApiSupport(musicInfo.source)) continue
+    const itemQuality = quality ?? getPlayQuality(settingState.setting['player.playQuality'], musicInfo)
+    if (!musicInfo.meta._qualitys[itemQuality]) continue
+    candidates.push({ musicInfo, quality: itemQuality })
+  }
+  if (!candidates.length) throw new Error(global.i18n.t('toggle_source_failed'))
+
+  const tasks: Array<RaceTask<{
+    url: string
+    musicInfo: LH.Music.MusicInfoOnline
+    quality: LH.Quality
+    isFromCache: boolean
+  }>> = candidates.map(item => ({
+    key: `${item.musicInfo.source}_${item.musicInfo.id}_${item.quality}`,
+    run: async() => {
+      const cachedUrl = await getStoreMusicUrl(item.musicInfo, item.quality)
+      if (cachedUrl && !isRefresh) {
+        return { url: cachedUrl, musicInfo: item.musicInfo, quality: item.quality, isFromCache: true }
+      }
+
+      let reqPromise
+      try {
+        reqPromise = musicSdk[item.musicInfo.source].getMusicUrl(toOldMusicInfo(item.musicInfo), item.quality).promise
+      } catch (err: any) {
+        reqPromise = Promise.reject(err)
+      }
+      return await reqPromise.then(({ url, type }: { url: string, type: LH.Quality }) => {
+        // 空链接交给播放器会直接报错，按该候选失败处理
+        if (typeof url != 'string' || !/^https?:/.test(url)) return null
+        return { url, musicInfo: item.musicInfo, quality: type, isFromCache: false }
+      })
+    },
+  }))
+
+  const winner = await staircaseRace(tasks).catch((err: unknown): never => {
+    // 撞上限流时优先上报，交给播放器延迟重试，不再继续打其他源
+    const busy = findRaceError(err, requestMsg.tooManyRequests)
+    if (busy) throw busy
+    throw new Error(global.i18n.t('toggle_source_failed'))
+  })
+
+  onToggleSource(winner.value.musicInfo)
+  return winner.value
+}
+
+/** 原源取链期间预取替代源搜索的延迟，正常播放（600ms 内出链）不会触发额外搜索 */
+const SEARCH_PREFETCH_DELAY = 600
+
+/**
  * 获取在线音乐URL
  */
 export const handleGetOnlineMusicUrl = async({ musicInfo, quality, onToggleSource, isRefresh, allowToggleSource }: {
@@ -305,25 +376,72 @@ export const handleGetOnlineMusicUrl = async({ musicInfo, quality, onToggleSourc
   } catch (err: any) {
     reqPromise = Promise.reject(err)
   }
+  // 下载取链（allowToggleSource=false）与关闭开关时保持原串行逻辑，行为完全不变
+  if (!allowToggleSource || !settingState.setting['player.fastToggleSource']) {
+    return reqPromise.then(({ url, type }: { url: string, type: LH.Quality }) => {
+      return { musicInfo, url, quality: type, isFromCache: false }
+    }).catch(async(err: any) => {
+      console.log(err)
+      if (!allowToggleSource || err.message == requestMsg.tooManyRequests) throw err
+      onToggleSource()
+      // eslint-disable-next-line @typescript-eslint/promise-function-async
+      return getOtherSource(musicInfo).then(otherSource => {
+        // console.log('find otherSource', otherSource.length)
+        if (otherSource.length) {
+          return getOnlineOtherSourceMusicUrl({
+            musicInfos: [...otherSource],
+            onToggleSource,
+            quality,
+            isRefresh,
+            retryedSource: [musicInfo.source],
+          })
+        }
+        throw err
+      })
+    })
+  }
+
+  // 快速换源：原源取链期间并行预取搜索结果，原源失败后直接进入阶梯竞速，省掉搜索等待
+  let prefetchPromise: Promise<LH.Music.MusicInfoOnline[]> | null = null
+  let prefetchTimer: number | null = null
+  const startPrefetch = () => {
+    if (prefetchPromise) return prefetchPromise
+    if (prefetchTimer != null) {
+      BackgroundTimer.clearTimeout(prefetchTimer)
+      prefetchTimer = null
+    }
+    // 搜索失败按"没有替代源"处理，把原始错误抛给上层更有意义
+    prefetchPromise = getOtherSource(musicInfo).catch((): LH.Music.MusicInfoOnline[] => [])
+    return prefetchPromise
+  }
+  prefetchTimer = BackgroundTimer.setTimeout(() => {
+    prefetchTimer = null
+    void startPrefetch()
+  }, SEARCH_PREFETCH_DELAY)
+  const clearPrefetch = () => {
+    if (prefetchTimer == null) return
+    BackgroundTimer.clearTimeout(prefetchTimer)
+    prefetchTimer = null
+  }
+
   return reqPromise.then(({ url, type }: { url: string, type: LH.Quality }) => {
+    clearPrefetch()
     return { musicInfo, url, quality: type, isFromCache: false }
   }).catch(async(err: any) => {
     console.log(err)
-    if (!allowToggleSource || err.message == requestMsg.tooManyRequests) throw err
-    onToggleSource()
-    // eslint-disable-next-line @typescript-eslint/promise-function-async
-    return getOtherSource(musicInfo).then(otherSource => {
-      // console.log('find otherSource', otherSource.length)
-      if (otherSource.length) {
-        return getOnlineOtherSourceMusicUrl({
-          musicInfos: [...otherSource],
-          onToggleSource,
-          quality,
-          isRefresh,
-          retryedSource: [musicInfo.source],
-        })
-      }
+    if (err.message == requestMsg.tooManyRequests) {
+      clearPrefetch()
       throw err
+    }
+    onToggleSource()
+    const otherSource = await startPrefetch()
+    if (!otherSource.length) throw err
+    return getOnlineOtherSourceMusicUrlFast({
+      musicInfos: [...otherSource],
+      onToggleSource,
+      quality,
+      isRefresh,
+      retryedSource: [musicInfo.source],
     })
   })
 }

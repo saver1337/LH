@@ -13,6 +13,7 @@ import IsShowLyricTranslation from './IsShowLyricTranslation'
 import IsShowLyricRoma from './IsShowLyricRoma'
 import IsS2T from './IsS2T'
 import MaxCache from './MaxCache'
+import IsFastToggleSource from './IsFastToggleSource'
 import { useI18n } from '@/lang'
 import Download from '../Download'
 
@@ -34,6 +35,7 @@ export default memo(() => {
       <IsS2T />
       <MaxCache />
       <PlayHighQuality />
+      <IsFastToggleSource />
       <Download />
     </Section>
   )
