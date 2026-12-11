@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - beta
+  # 允许在任意分支手动出包，用于真机验证（不建 Release、不打 tag）
+  workflow_dispatch:
 
 jobs:
   Android:
