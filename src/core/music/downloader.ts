@@ -1,4 +1,5 @@
 import { Linking, Platform } from 'react-native'
+import RNFS from 'react-native-fs'
 import {
   getPicUrl,
   getLyricInfo,
@@ -19,6 +20,7 @@ import { sizeFormate } from '@/utils'
 import { confirmDialog, requestStoragePermission, toast } from '@/utils/tools'
 import { writeLyric, writePic, writeMetadata } from '@/utils/localMediaMetadata'
 import { buildLyrics } from '@/utils/lrcTools'
+import { decryptM4aBase64 } from '@/utils/musicSdk/soda/decrypt'
 
 const AUDIO_EXT_RXP = /\.([a-zA-Z0-9]{2,5})(?:\?|#|$)/
 
@@ -286,6 +288,21 @@ const runDownloadMusicToLocal = async(musicInfo: LH.Music.MusicInfoOnline, selec
     if (invalidResponse || result.bytesWritten === 0) throw new Error(global.i18n.t('download_failed'))
     if (result.statusCode < 200 || result.statusCode >= 300) {
       throw new Error(`download failed: ${result.statusCode}`)
+    }
+
+    if (selection.sodaPlayAuth) {
+      assertActive()
+      updateTaskState(taskId, {
+        statusText: global.i18n.t('download_soda_decrypting'),
+      })
+      try {
+        const encryptedBase64 = await RNFS.readFile(savePath, 'base64')
+        const decryptedBase64 = decryptM4aBase64(encryptedBase64, selection.sodaPlayAuth)
+        await RNFS.writeFile(savePath, decryptedBase64, 'base64')
+      } catch (err: any) {
+        throw new Error(`${global.i18n.t('download_soda_decrypt_failed')}${err?.message ? `: ${err.message}` : ''}`)
+      }
+      assertActive()
     }
 
     const warnings = await writeDownloadMetadata(savePath, musicInfo, settings)

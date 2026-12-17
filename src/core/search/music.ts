@@ -1,6 +1,7 @@
 import searchMusicState, { type Source } from '@/store/search/music/state'
 import searchMusicActions, { type SearchResult } from '@/store/search/music/action'
 import musicSdk from '@/utils/musicSdk'
+import { log } from '@/utils/log'
 
 export const setSource: typeof searchMusicActions['setSource'] = (source) => {
   searchMusicActions.setSource(source)
@@ -24,10 +25,9 @@ export const search = async(text: string, page: number, sourceId: Source): Promi
   if (sourceId == 'all') {
     listInfo.key = key
     let task = []
-    for (const source of searchMusicState.sources) {
-      if (source == 'all') continue
+    for (const source of searchMusicState.aggregateSources) {
       task.push(((musicSdk[source]?.musicSearch.search(text, page, searchMusicState.listInfos.all.limit) as Promise<SearchResult>) ?? Promise.reject(new Error('source not found: ' + source))).catch((error: any) => {
-        console.log(error)
+        log.error(`search failed[${source}]:`, error)
         return {
           allPage: 1,
           limit: 30,
@@ -50,6 +50,7 @@ export const search = async(text: string, page: number, sourceId: Source): Promi
       if (key != listInfo.key) return []
       return setListInfo(data, page, text)
     }) ?? Promise.reject(new Error('source not found: ' + sourceId))).catch((err: any) => {
+      log.error(`search failed[${sourceId}]:`, err)
       if (listInfo.list.length && page == 1) clearListInfo(sourceId)
       throw err
     })

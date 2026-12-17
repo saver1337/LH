@@ -2,10 +2,11 @@ import { action, state } from '@/store/userApi'
 import { addUserApi, getUserApiScript, removeUserApi as removeUserApiFromStore, setUserApiAllowShowUpdateAlert as setUserApiAllowShowUpdateAlertFromStore } from '@/utils/data'
 import { destroy, loadScript } from '@/utils/nativeModules/userApi'
 import { log as writeLog } from '@/utils/log'
+import { mergeExperimentalQualityList } from '@/utils/musicSdk/experimentalQuality'
 
 
 export const setUserApi = async(apiId: string) => {
-  global.lh.qualityList = {}
+  global.lh.qualityList = mergeExperimentalQualityList({})
   setUserApiStatus(false, 'initing')
 
   const target = state.list.find(api => api.id === apiId)

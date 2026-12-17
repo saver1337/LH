@@ -61,6 +61,13 @@ const defaultSetting: LH.AppSetting = {
 
   'search.isShowHotSearch': false,
   'search.isShowHistorySearch': false,
+  'search.experimentalSource.qianqian': false,
+  'search.experimentalSource.fivesing': false,
+  'search.experimentalSource.bilibili': false,
+  'search.experimentalSource.jamendo': false,
+  'search.experimentalSource.soda': false,
+  'search.experimentalSource.soda.decrypt': false,
+  'search.experimentalSource.ximalaya': false,
 
   'list.isClickPlayList': false,
   'list.isShowSource': true,

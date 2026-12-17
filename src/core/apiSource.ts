@@ -5,6 +5,7 @@ import { updateSetting } from './common'
 import settingState from '@/store/setting/state'
 import { destroyUserApi, setUserApi } from './userApi'
 import apiSourceInfo from '@/utils/musicSdk/api-source-info'
+import { mergeExperimentalQualityList } from '@/utils/musicSdk/experimentalQuality'
 
 
 export const setApiSource = (apiId: string) => {
@@ -26,8 +27,7 @@ export const setApiSource = (apiId: string) => {
       if (api.id != settingState.setting['common.apiSource']) setApiSource(api.id)
     })
   } else {
-    // @ts-expect-error
-    global.lh.qualityList = musicSdk.supportQuality[apiId] ?? {}
+    global.lh.qualityList = mergeExperimentalQualityList(musicSdk.supportQuality[apiId] ?? {})
     destroyUserApi()
     if (!global.lh.apiInitPromise[1]) global.lh.apiInitPromise[2](true)
     // apiSource.value = apiId

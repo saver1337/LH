@@ -50,7 +50,7 @@ declare namespace LH {
       meta: MusicInfoMeta_local
     }
 
-    interface MusicInfo_online_common extends MusicInfoBase<'kw' | 'wy'> {
+    interface MusicInfo_online_common extends MusicInfoBase<'kw' | 'wy' | 'qianqian' | 'fivesing' | 'bilibili' | 'jamendo' | 'soda' | 'ximalaya'> {
       meta: MusicInfoMeta_online
     }
 

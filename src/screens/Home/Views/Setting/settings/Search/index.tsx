@@ -3,6 +3,7 @@ import { memo } from 'react'
 import Section from '../../components/Section'
 import IsShowHotSearch from './IsShowHotSearch'
 import IsShowHistorySearch from './IsShowHistorySearch'
+import ExperimentalSources from './ExperimentalSources'
 
 import { useI18n } from '@/lang'
 
@@ -13,6 +14,7 @@ export default memo(() => {
     <Section title={t('setting_search')}>
       <IsShowHotSearch />
       <IsShowHistorySearch />
+      <ExperimentalSources />
     </Section>
   )
 })

@@ -327,6 +327,41 @@ declare global {
       'search.isShowHistorySearch': boolean
 
       /**
+       * 是否启用实验性搜索源：千千音乐
+       */
+      'search.experimentalSource.qianqian': boolean
+
+      /**
+       * 是否启用实验性搜索源：5sing
+       */
+      'search.experimentalSource.fivesing': boolean
+
+      /**
+       * 是否启用实验性搜索源：哔哩哔哩
+       */
+      'search.experimentalSource.bilibili': boolean
+
+      /**
+       * 是否启用实验性搜索源：Jamendo
+       */
+      'search.experimentalSource.jamendo': boolean
+
+      /**
+       * 是否启用实验性搜索源：汽水音乐
+       */
+      'search.experimentalSource.soda': boolean
+
+      /**
+       * 汽水音乐下载时是否在本地解密加密音频（实验性）
+       */
+      'search.experimentalSource.soda.decrypt': boolean
+
+      /**
+       * 是否启用实验性搜索源：喜马拉雅
+       */
+      'search.experimentalSource.ximalaya': boolean
+
+      /**
        * 是否启用双击列表里的歌曲时自动切换到当前列表播放（仅对歌单、排行榜有效）
        */
       'list.isClickPlayList': boolean

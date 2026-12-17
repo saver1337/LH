@@ -3,6 +3,7 @@ import { createAppEventHub } from '@/event/appEvent'
 import { createListEventHub } from '@/event/listEvent'
 import { createDislikeEventHub } from '@/event/dislikeEvent'
 import { createStateEventHub } from '@/event/stateEvent'
+import { mergeExperimentalQualityList } from '@/utils/musicSdk/experimentalQuality'
 if (process.versions == null) {
   // @ts-expect-error
   process.versions = {
@@ -51,7 +52,7 @@ global.lh = {
 
   gettingUrlId: '',
 
-  qualityList: {},
+  qualityList: mergeExperimentalQualityList({}),
   apis: {},
   apiInitPromise: [Promise.resolve(false), true, () => {}],
 

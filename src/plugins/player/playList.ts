@@ -39,6 +39,24 @@ const getCurrentFullLyric = (targetId: string | null) => {
     : undefined
 }
 
+const getMusicSource = (musicInfo: LH.Player.PlayMusic) => {
+  return 'progress' in musicInfo ? musicInfo.metadata.musicInfo.source : musicInfo.source
+}
+
+const getTrackHeaders = (musicInfo: LH.Player.PlayMusic): Record<string, string> | undefined => {
+  const source = getMusicSource(musicInfo)
+  const referers: Partial<Record<LH.OnlineSource, string>> = {
+    qianqian: 'https://music.91q.com/',
+    fivesing: 'http://5sing.kugou.com/',
+    bilibili: 'https://www.bilibili.com/',
+    jamendo: 'https://www.jamendo.com/',
+    soda: 'https://www.qishui.com/',
+    ximalaya: 'https://www.ximalaya.com/',
+  }
+  const referer = referers[source as LH.OnlineSource]
+  return referer ? { Referer: referer } : undefined
+}
+
 const buildTracks = (musicInfo: LH.Player.PlayMusic, url?: LH.Player.Track['url'], duration?: LH.Player.Track['duration']): LH.Player.Track[] => {
   const mInfo = formatMusicInfo(musicInfo)
   const track = [] as LH.Player.Track[]
@@ -47,6 +65,7 @@ const buildTracks = (musicInfo: LH.Player.PlayMusic, url?: LH.Player.Track['url'
   const artwork = isShowNotificationImage && mInfo.pic && httpRxp.test(mInfo.pic) ? mInfo.pic : undefined
   const lyric = getCurrentFullLyric(mInfo.id)
   if (url) {
+    const headers = getTrackHeaders(musicInfo)
     track.push({
       id: `${mInfo.id}__//${Math.random()}__//${url}`,
       url,
@@ -55,6 +74,7 @@ const buildTracks = (musicInfo: LH.Player.PlayMusic, url?: LH.Player.Track['url'
       album,
       artwork,
       userAgent: defaultUserAgent,
+      ...(headers ? { headers } : {}),
       musicId: mInfo.id,
       lyric,
       // original: { ...musicInfo },

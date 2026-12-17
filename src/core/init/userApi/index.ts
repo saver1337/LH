@@ -5,6 +5,7 @@ import BackgroundTimer from 'react-native-background-timer'
 import { fetchData } from './request'
 import { getUserApiList } from '@/utils/data'
 import { confirmDialog, openUrl, tipDialog } from '@/utils/tools'
+import { mergeExperimentalQualityList } from '@/utils/musicSdk/experimentalQuality'
 
 
 export default async(setting: LH.AppSetting) => {
@@ -174,7 +175,7 @@ export default async(setting: LH.AppSetting) => {
           }
           qualitys[source as LH.Source] = sourceQualitys
         }
-        global.lh.qualityList = qualitys
+        global.lh.qualityList = mergeExperimentalQualityList(qualitys)
         global.lh.apis = apis
         global.state_event.apiSourceUpdated(settingState.setting['common.apiSource'])
       }

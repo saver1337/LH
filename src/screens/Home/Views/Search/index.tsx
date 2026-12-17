@@ -7,9 +7,12 @@ import { type LayoutChangeEvent, View } from 'react-native'
 // import MusicList from './components/MusicList'
 import HeaderBar, { type HeaderBarProps, type HeaderBarType } from './HeaderBar'
 import searchState, { type SearchType } from '@/store/search/state'
-import searchMusicState from '@/store/search/music/state'
+import searchMusicState, { syncExperimentalSources } from '@/store/search/music/state'
 import searchSonglistState from '@/store/search/songlist/state'
 import { getSearchSetting, saveSearchSetting } from '@/utils/data'
+import { getEnabledExperimentalSourceIds } from '@/config/experimentalSources'
+import settingState from '@/store/setting/state'
+import { useSettingValue } from '@/store/setting/hook'
 import { createStyle } from '@/utils/tools'
 import TipList, { type TipListType } from './TipList'
 import List, { type ListType } from './List'
@@ -29,20 +32,44 @@ export default () => {
   const layoutHeightRef = useRef<number>(0)
   const searchInfo = useRef<SearchInfo>({ temp_source: 'kw', source: 'kw', searchType: 'music' })
   const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const enabledQianqian = useSettingValue('search.experimentalSource.qianqian')
+  const enabledFivesing = useSettingValue('search.experimentalSource.fivesing')
+  const enabledBilibili = useSettingValue('search.experimentalSource.bilibili')
+  const enabledJamendo = useSettingValue('search.experimentalSource.jamendo')
+  const enabledSoda = useSettingValue('search.experimentalSource.soda')
+  const enabledXimalaya = useSettingValue('search.experimentalSource.ximalaya')
+  const experimentalSourceKey = [
+    enabledQianqian,
+    enabledFivesing,
+    enabledBilibili,
+    enabledJamendo,
+    enabledSoda,
+    enabledXimalaya,
+  ].map(enabled => enabled ? '1' : '0').join('')
 
   useEffect(() => {
+    syncExperimentalSources(getEnabledExperimentalSourceIds(settingState.setting))
     void getSearchSetting().then(info => {
       // info.type = 'music'
       searchInfo.current.temp_source = info.temp_source
-      searchInfo.current.source = info.source
       searchInfo.current.searchType = info.type
-      switch (info.type) {
-        case 'music':
-          headerBarRef.current?.setSourceList(searchMusicState.sources, info.source)
-          break
-        case 'songlist':
-          headerBarRef.current?.setSourceList(searchSonglistState.sources, info.source)
-          break
+      let source = info.source
+      const isMusic = info.type == 'music'
+      const availableSources: Array<LH.OnlineSource | 'all'> = isMusic ? searchMusicState.sources : searchSonglistState.sources
+      if (!availableSources.includes(source)) {
+        source = isMusic
+          ? 'kw'
+          : (searchSonglistState.sources.find(item => item != 'all') ?? 'kw')
+        void saveSearchSetting({ source })
+      }
+      searchInfo.current.source = source
+      if (isMusic) {
+        if (!searchMusicState.sources.includes(searchInfo.current.temp_source)) {
+          searchInfo.current.temp_source = 'kw'
+        }
+        headerBarRef.current?.setSourceList(searchMusicState.sources, source)
+      } else {
+        headerBarRef.current?.setSourceList(searchSonglistState.sources, source)
       }
       headerBarRef.current?.setText(searchState.searchText)
       listRef.current?.loadList(searchState.searchText, searchInfo.current.source, searchInfo.current.searchType)
@@ -58,7 +85,8 @@ export default () => {
     return () => {
       global.app_event.off('searchTypeChanged', handleTypeChange)
     }
-  }, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [experimentalSourceKey])
 
 
   const handleLayout = (e: LayoutChangeEvent) => {

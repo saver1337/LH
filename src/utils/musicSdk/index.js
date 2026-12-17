@@ -5,8 +5,15 @@ import wy from './wy'
 import mg from './mg'
 // import bd from './bd'
 import xm from './xm'
+import qianqian from './qianqian'
+import fivesing from './fivesing'
+import bilibili from './bilibili'
+import jamendo from './jamendo'
+import soda from './soda'
+import ximalaya from './ximalaya'
 import { supportQuality } from './api-source'
 import { versionChars } from './versionChars'
+import BackgroundTimer from 'react-native-background-timer'
 
 
 const sources = {
@@ -43,11 +50,20 @@ const sources = {
   mg,
   // bd,
   xm,
+  // 实验性搜索源：仅注册到 musicSdk 默认导出，不进入稳定源列表与自动换源搜索
+  qianqian,
+  fivesing,
+  bilibili,
+  jamendo,
+  soda,
+  ximalaya,
 }
-export default {
+/** @type {any} */
+const sdk = {
   ...sources,
   supportQuality,
 }
+export default sdk
 
 export const init = () => {
   const tasks = []
@@ -59,6 +75,27 @@ export const init = () => {
 }
 
 
+// 单源搜索上限，避免某个源挂住拖慢整体替代源搜索和快速换源
+const SEARCH_SOURCE_TIMEOUT = 6000
+const searchSourceWithTimeout = (promise) => new Promise((resolve) => {
+  let settled = false
+  let timer = BackgroundTimer.setTimeout(() => {
+    timer = null
+    settled = true
+    resolve(null)
+  }, SEARCH_SOURCE_TIMEOUT)
+  const settle = (result) => {
+    if (settled) return
+    settled = true
+    if (timer != null) {
+      BackgroundTimer.clearTimeout(timer)
+      timer = null
+    }
+    resolve(result)
+  }
+  promise.then(settle, () => { settle(null) })
+})
+
 export const searchMusic = async({ name, singer, source: s, limit = 25 }) => {
   const trimStr = str => typeof str == 'string' ? str.trim() : str
   const musicName = trimStr(name)
@@ -66,7 +103,7 @@ export const searchMusic = async({ name, singer, source: s, limit = 25 }) => {
   const excludeSource = ['xm']
   for (const source of sources.sources) {
     if (!sources[source.id].musicSearch || source.id == s || excludeSource.includes(source.id)) continue
-    tasks.push(sources[source.id].musicSearch.search(`${musicName} ${singer || ''}`.trim(), 1, limit).catch(_ => null))
+    tasks.push(searchSourceWithTimeout(sources[source.id].musicSearch.search(`${musicName} ${singer || ''}`.trim(), 1, limit)))
   }
   return (await Promise.all(tasks)).filter(s => s)
 }

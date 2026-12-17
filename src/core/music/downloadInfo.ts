@@ -1,5 +1,7 @@
 import { handleGetOnlineMusicUrl } from './utils'
 import { getDownloadContentLength, getDownloadExtension } from '@/utils/download'
+import settingState from '@/store/setting/state'
+import { getSodaDownloadInfo } from '@/utils/musicSdk/soda'
 
 export interface DownloadSelection {
   quality: LH.Quality
@@ -9,6 +11,8 @@ export interface DownloadSelection {
   resolvedAt: number
   musicId: string
   source: LH.OnlineSource
+  sodaPlayAuth?: string
+  sodaEncrypted?: boolean
 }
 
 export const buildMusicDownloadHeaders = (musicInfo: LH.Music.MusicInfoOnline): Record<string, string> => {
@@ -18,6 +22,12 @@ export const buildMusicDownloadHeaders = (musicInfo: LH.Music.MusicInfoOnline): 
     kw: 'https://www.kuwo.cn/',
     tx: 'https://y.qq.com/portal/player.html',
     mg: 'https://music.migu.cn/v3',
+    qianqian: 'https://music.91q.com/',
+    fivesing: 'http://5sing.kugou.com/',
+    bilibili: 'https://www.bilibili.com/',
+    jamendo: 'https://www.jamendo.com/',
+    soda: 'https://www.qishui.com/',
+    ximalaya: 'https://www.ximalaya.com/',
   }
   return {
     'User-Agent': 'Mozilla/5.0 (Linux; Android 10; Pixel 3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Mobile Safari/537.36',
@@ -29,11 +39,23 @@ export const resolveDownloadSelection = async(musicInfo: LH.Music.MusicInfoOnlin
   if (signal?.aborted) throw new Error('cancelled')
   if (!global.lh.qualityList[musicInfo.source]?.includes(quality)) throw new Error(global.i18n.t('download_quality_unsupported'))
   // Downloads must keep the chosen source and quality, independent of playback fallback.
-  let result: Awaited<ReturnType<typeof handleGetOnlineMusicUrl>>
+  let result: { url: string, quality: LH.Quality, sodaPlayAuth?: string, sodaEncrypted?: boolean }
+  const sodaDecryptEnabled = Boolean(settingState.setting['search.experimentalSource.soda.decrypt'])
   try {
-    result = await handleGetOnlineMusicUrl({
-      musicInfo, quality, isRefresh: true, allowToggleSource: false, onToggleSource: () => {},
-    })
+    if (musicInfo.source == 'soda' && sodaDecryptEnabled) {
+      const trackId = String(musicInfo.meta.songId ?? '').trim()
+      const sodaInfo = await getSodaDownloadInfo(trackId, quality)
+      result = {
+        url: String(sodaInfo.url ?? ''),
+        quality: String(sodaInfo.quality ?? '') as LH.Quality,
+        sodaPlayAuth: String(sodaInfo.playAuth ?? ''),
+        sodaEncrypted: Boolean(sodaInfo.encrypted),
+      }
+    } else {
+      result = await handleGetOnlineMusicUrl({
+        musicInfo, quality, isRefresh: true, allowToggleSource: false, onToggleSource: () => {},
+      })
+    }
   } catch (error) {
     if (signal?.aborted) throw new Error('cancelled')
     const message = error instanceof Error ? error.message : String(error)
@@ -68,9 +90,11 @@ export const resolveDownloadSelection = async(musicInfo: LH.Music.MusicInfoOnlin
     quality,
     url: result.url,
     size,
-    ext: getDownloadExtension(result.url, quality, contentType),
+    ext: musicInfo.source == 'soda' ? 'm4a' : getDownloadExtension(result.url, quality, contentType),
     resolvedAt: Date.now(),
     musicId: musicInfo.id,
     source: musicInfo.source,
+    sodaPlayAuth: result.sodaPlayAuth ?? undefined,
+    sodaEncrypted: result.sodaEncrypted,
   }
 }
