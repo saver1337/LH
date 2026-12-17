@@ -10,7 +10,7 @@ import { useI18n } from '@/lang'
 import { updateSetting } from '@/core/common'
 import { useBilibiliSession } from '@/store/bilibili/hook'
 import BilibiliLoginModal, { type BilibiliLoginModalType } from './BilibiliLoginModal'
-import { createStyle } from '@/utils/tools'
+import { createStyle, tipDialog } from '@/utils/tools'
 
 export default memo(() => {
   const t = useI18n()
@@ -41,6 +41,13 @@ export default memo(() => {
       case 'ximalaya':
         updateSetting({ 'search.experimentalSource.ximalaya': enabled })
         break
+    }
+    // 实验源与快速换源同时开启时容易播放失败，开启时立刻提示
+    if (enabled && setting['player.fastToggleSource']) {
+      void tipDialog({
+        message: t('experimental_source_fast_toggle_tip'),
+        btnText: t('ok'),
+      })
     }
   }
 

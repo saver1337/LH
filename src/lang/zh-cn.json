@@ -488,6 +488,7 @@
   "download_soda_decrypt_failed": "汽水音频解密失败",
   "experimental_source_ximalaya": "喜马拉雅",
   "experimental_source_ximalaya_desc": "有声书与播客，接口稳定性较差，仅支持免费音轨",
+  "experimental_source_fast_toggle_tip": "检测到「快速换源」已开启，使用实验性搜索源时可能导致播放失败。请到「设置 → 播放设置」关闭「快速换源」后再播放；若仍有问题请联系作者。",
   "bilibili_login_title": "登录哔哩哔哩",
   "bilibili_login_guide_title": "启用哔哩哔哩搜索",
   "bilibili_login_guide_desc": "不登录也可以搜索并播放标准音质；登录后可提升风控稳定性并解锁大会员音质（Hi-Res/杜比）。\n\n扫码登录需要使用另一台设备上的哔哩哔哩，或截图后在哔哩哔哩扫一扫的相册识别中选取；单设备用户可以改用粘贴 Cookie。",

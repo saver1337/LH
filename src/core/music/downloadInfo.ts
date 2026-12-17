@@ -29,8 +29,12 @@ export const buildMusicDownloadHeaders = (musicInfo: LH.Music.MusicInfoOnline): 
     soda: 'https://www.qishui.com/',
     ximalaya: 'https://www.ximalaya.com/',
   }
+  // 喜马拉雅 CDN 对旧版 Mobile UA 返回 403，改用较新的桌面浏览器 UA
+  const userAgents: Partial<Record<LH.OnlineSource, string>> = {
+    ximalaya: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+  }
   return {
-    'User-Agent': 'Mozilla/5.0 (Linux; Android 10; Pixel 3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Mobile Safari/537.36',
+    'User-Agent': userAgents[musicInfo.source] ?? 'Mozilla/5.0 (Linux; Android 10; Pixel 3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Mobile Safari/537.36',
     Referer: referers[musicInfo.source],
   }
 }

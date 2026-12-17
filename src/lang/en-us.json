@@ -473,6 +473,7 @@
   "download_soda_decrypt_failed": "Failed to decrypt Soda audio",
   "experimental_source_ximalaya": "Ximalaya",
   "experimental_source_ximalaya_desc": "Audiobooks and podcasts, unstable API, free tracks only",
+  "experimental_source_fast_toggle_tip": "Fast source switching is enabled. It may cause playback failures with experimental search sources. Please turn it off in Settings → Playback before playing. If the issue persists, please contact the author.",
   "bilibili_login_title": "Bilibili Login",
   "bilibili_login_guide_title": "Enable Bilibili Search",
   "bilibili_login_guide_desc": "You can search and play standard quality without logging in. Logging in improves stability and unlocks membership quality (Hi-Res/Dolby).\n\nScan login requires Bilibili on another device, or take a screenshot and pick it from Bilibili's album scanner. Single-device users can paste a Cookie instead.",

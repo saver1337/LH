@@ -488,6 +488,7 @@
   "download_soda_decrypt_failed": "汽水音訊解密失敗",
   "experimental_source_ximalaya": "喜馬拉雅",
   "experimental_source_ximalaya_desc": "有聲書與播客，介面穩定性較差，僅支援免費音軌",
+  "experimental_source_fast_toggle_tip": "偵測到「快速換源」已開啟，使用實驗性搜尋源時可能導致播放失敗。請到「設定 → 播放設定」關閉「快速換源」後再播放；若仍有問題請聯繫作者。",
   "bilibili_login_title": "登入嗶哩嗶哩",
   "bilibili_login_guide_title": "啟用嗶哩嗶哩搜尋",
   "bilibili_login_guide_desc": "不登入也可以搜尋並播放標準音質；登入後可提升風控穩定性並解鎖大會員音質（Hi-Res/杜比）。\n\n掃碼登入需要使用另一台裝置上的嗶哩嗶哩，或截圖後在嗶哩嗶哩掃一掃的相簿識別中選取；單裝置使用者可以改用貼上 Cookie。",

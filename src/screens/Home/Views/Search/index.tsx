@@ -10,10 +10,10 @@ import searchState, { type SearchType } from '@/store/search/state'
 import searchMusicState, { syncExperimentalSources } from '@/store/search/music/state'
 import searchSonglistState from '@/store/search/songlist/state'
 import { getSearchSetting, saveSearchSetting } from '@/utils/data'
-import { getEnabledExperimentalSourceIds } from '@/config/experimentalSources'
+import { getEnabledExperimentalSourceIds, isExperimentalSource } from '@/config/experimentalSources'
 import settingState from '@/store/setting/state'
 import { useSettingValue } from '@/store/setting/hook'
-import { createStyle } from '@/utils/tools'
+import { createStyle, tipDialog } from '@/utils/tools'
 import TipList, { type TipListType } from './TipList'
 import List, { type ListType } from './List'
 import { addHistoryWord } from '@/core/search/search'
@@ -96,6 +96,13 @@ export default () => {
   const handleSourceChange: HeaderBarProps['onSourceChange'] = (source) => {
     searchInfo.current.source = source
     void saveSearchSetting({ source })
+    // 实验源与快速换源同时开启时容易播放失败，选中时立刻提示
+    if (isExperimentalSource(source) && settingState.setting['player.fastToggleSource']) {
+      void tipDialog({
+        message: global.i18n.t('experimental_source_fast_toggle_tip'),
+        btnText: global.i18n.t('ok'),
+      })
+    }
     listRef.current?.loadList(searchState.searchText, source, searchInfo.current.searchType)
   }
   const handleTipSearch: HeaderBarProps['onTipSearch'] = (text) => {

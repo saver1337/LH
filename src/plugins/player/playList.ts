@@ -43,6 +43,14 @@ const getMusicSource = (musicInfo: LH.Player.PlayMusic) => {
   return 'progress' in musicInfo ? musicInfo.metadata.musicInfo.source : musicInfo.source
 }
 
+// 喜马拉雅 CDN 对旧版 Mobile UA 返回 403，播放时改用较新的桌面浏览器 UA
+const userAgents: Partial<Record<LH.OnlineSource, string>> = {
+  ximalaya: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+}
+const getUserAgent = (musicInfo: LH.Player.PlayMusic): string => {
+  return userAgents[getMusicSource(musicInfo) as LH.OnlineSource] ?? defaultUserAgent
+}
+
 const getTrackHeaders = (musicInfo: LH.Player.PlayMusic): Record<string, string> | undefined => {
   const source = getMusicSource(musicInfo)
   const referers: Partial<Record<LH.OnlineSource, string>> = {
@@ -73,7 +81,7 @@ const buildTracks = (musicInfo: LH.Player.PlayMusic, url?: LH.Player.Track['url'
       artist: mInfo.singer || 'Unknow',
       album,
       artwork,
-      userAgent: defaultUserAgent,
+      userAgent: getUserAgent(musicInfo),
       ...(headers ? { headers } : {}),
       musicId: mInfo.id,
       lyric,
