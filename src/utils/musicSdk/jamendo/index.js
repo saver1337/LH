@@ -11,7 +11,7 @@ import { sha1Hex } from './sha1'
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'
 const REFERER = 'https://www.jamendo.com/search?q=musicdl'
-const X_JAM_VERSION = '4gvfvv'
+const X_JAM_VERSION = '4rkl5f'
 const SEARCH_API = 'https://www.jamendo.com/api/search'
 const TRACK_API = 'https://www.jamendo.com/api/tracks'
 const TIMEOUT = 12000
@@ -94,7 +94,13 @@ const search = async(str, page = 1, limit) => {
   const l = clampLimit(limit, 30, 30)
   if (!keyword) return makeSearchResult({ list: [], page: 1, limit: l, total: 0, allPage: 1, source: 'jamendo' })
   const url = `${SEARCH_API}?query=${encodeURIComponent(keyword)}&type=track&limit=${l}&identities=www`
-  const body = await fetchApi(url, '/api/search')
+  let body
+  try {
+    body = await fetchApi(url, '/api/search')
+  } catch (err) {
+    if (err?.message == 'HTTP 500') throw new Error('Jamendo 搜索服务暂时不可用，请稍后再试')
+    throw err
+  }
   const rawList = Array.isArray(body) ? body : (Array.isArray(body?.results) ? body.results : [])
   const list = []
   const seen = new Set()

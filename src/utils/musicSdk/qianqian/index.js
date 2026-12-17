@@ -1,10 +1,10 @@
-import { toMD5 } from '../utils'
 import {
   buildTypes,
   clampLimit,
   clampPage,
   getJson,
   makeSearchResult,
+  md5Hex,
   normalizeUrl,
   secToInterval,
 } from '../experimental/common'
@@ -50,7 +50,7 @@ const requestApi = async(path, rawParams) => {
     .filter(key => params[key] != null && params[key] !== '')
     .sort()
   const signSource = keys.map(key => `${key}=${params[key]}`).join('&') + APP_SECRET
-  params.sign = toMD5(signSource).toLowerCase()
+  params.sign = md5Hex(signSource)
   const url = `${API_BASE}${path}?${encodeParams(params)}`
   const body = await getJson(url, { headers: getHeaders(), timeout: TIMEOUT })
   return body

@@ -1,3 +1,4 @@
+import he from 'he'
 import {
   buildTypes,
   clampLimit,
@@ -10,10 +11,10 @@ import {
 } from '../experimental/common'
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
-const SEARCH_API = 'https://api.qishui.com/luna/pc/search/track'
+// 汽水官方搜索接口已要求客户端签名，未签名返回 200 空 body；这里改走字节公开的免签名搜索接口
+const PUBLIC_SEARCH_API = 'https://api-vehicle.volcengine.com/v2/search/type'
 const TRACK_V2_API = 'https://api.qishui.com/luna/pc/track_v2'
 const SEO_TRACK_API = 'https://beta-luna.douyin.com/luna/h5/seo_track'
-const IMAGE_BASE = 'https://p3-luna.douyinpic.com/img/'
 const TIMEOUT = 12000
 const QUALITY_ORDER = ['320k', '128k']
 
@@ -26,32 +27,33 @@ const getHeaders = () => ({
   Accept: 'application/json',
 })
 
-const randomUuid = () => {
-  const hex = []
-  for (let i = 0; i < 32; i++) hex.push(Math.floor(Math.random() * 16).toString(16))
-  return `${hex.slice(0, 8).join('')}-${hex.slice(8, 12).join('')}-${hex.slice(12, 16).join('')}-${hex.slice(16, 20).join('')}-${hex.slice(20).join('')}`
+const cleanText = (text) => {
+  const raw = String(text ?? '').replace(/<[^>]*>/g, '').trim()
+  try {
+    return he.decode(raw)
+  } catch (err) {
+    return raw
+  }
 }
 
-const buildImageUrl = (img) => {
-  if (!img) return ''
-  if (typeof img == 'string') return normalizeUrl(img)
-  const urls = Array.isArray(img.urls) ? img.urls : []
-  const prefix = String(urls[0] ?? '').trim()
-  const uri = String(img.uri ?? '').trim()
-  const templatePrefix = String(img.template_prefix ?? '').trim()
-  if (uri && templatePrefix) return `${IMAGE_BASE}${uri}~${templatePrefix}-resize:960:960.png`
-  if (!prefix) return uri ? `${IMAGE_BASE}${uri}` : ''
-  if (uri && !prefix.includes(uri)) return prefix + uri
-  return prefix
+const extractArtist = (item) => {
+  const info = item?.author_info ?? item?.author
+  if (typeof info == 'string') return cleanText(info)
+  const direct = info?.name ?? info?.nickname ?? item?.author_name ?? item?.artist_name
+  if (direct) return cleanText(direct)
+  if (Array.isArray(item?.authors)) {
+    return item.authors
+      .map(author => typeof author == 'string' ? author : author?.name)
+      .map(name => cleanText(name))
+      .filter(Boolean)
+      .join(' / ')
+  }
+  return ''
 }
 
-const joinArtists = (artists) => {
-  if (!Array.isArray(artists)) return ''
-  return artists
-    .map(artist => typeof artist == 'string' ? artist : artist?.name)
-    .map(name => String(name ?? '').trim())
-    .filter(Boolean)
-    .join(' / ')
+const extractCover = (item) => {
+  const raw = item?.cover_url ?? item?.cover ?? item?.cover_uri ?? ''
+  return normalizeUrl(typeof raw == 'string' ? raw : '')
 }
 
 const normalizeDuration = (duration) => {
@@ -60,72 +62,48 @@ const normalizeDuration = (duration) => {
   return value > 1000 ? Math.round(value / 1000) : Math.round(value)
 }
 
-const collectTracks = (body) => {
-  const tracks = []
-  const pushTrack = (track) => {
-    if (track && typeof track == 'object') tracks.push(track)
-  }
-  if (Array.isArray(body?.result_groups)) {
-    for (const group of body.result_groups) {
-      if (!Array.isArray(group?.data)) continue
-      for (const item of group.data) pushTrack(item?.entity?.track ?? item?.track)
-    }
-  }
-  if (!tracks.length) {
-    const rawList = body?.track_list ?? body?.data?.track_list ?? body?.data?.list ?? []
-    if (Array.isArray(rawList)) {
-      for (const item of rawList) pushTrack(item?.track ?? item)
-    }
-  }
-  return tracks
-}
-
 const search = async(str, page = 1, limit) => {
   const keyword = String(str ?? '').trim()
   const p = clampPage(page)
-  const l = clampLimit(limit, 20, 20)
+  const l = clampLimit(limit, 30, 30)
   if (!keyword) return makeSearchResult({ list: [], page: p, limit: l, total: 0, allPage: 1, source: 'soda' })
+  if (p > 1) return makeSearchResult({ list: [], page: p, limit: l, total: 0, allPage: p, source: 'soda' })
   const query = qs({
-    q: keyword,
-    cursor: String((p - 1) * l),
-    count: String(l),
-    search_id: randomUuid(),
-    search_method: 'input',
-    debug_params: '',
-    from_search_id: '',
-    search_scene: '',
-    aid: '386088',
-    device_platform: 'web',
-    channel: 'pc_web',
+    keyword,
+    search_type: 'music',
+    limit: String(Math.max(30, l)),
+    real_offset: '0',
+    search_source: 'qishui',
   })
-  const body = await getJson(`${SEARCH_API}?${query}`, { headers: getHeaders(), timeout: TIMEOUT })
-  if (Number(body?.status_code) !== 0) {
-    throw new Error(body?.status_info?.status_msg || `汽水音乐搜索失败(${body?.status_code ?? 'unknown'})`)
+  const body = await getJson(`${PUBLIC_SEARCH_API}?${query}`, { headers: getHeaders(), timeout: TIMEOUT })
+  if (Number(body?.code) && Number(body.code) !== 200) {
+    throw new Error(body?.msg || `汽水音乐搜索失败(${body?.code})`)
   }
-  const tracks = collectTracks(body)
+  const rawList = Array.isArray(body?.data?.list) ? body.data.list : []
   const { types, _types } = buildTypes([{ type: '128k' }, { type: '320k' }])
   const list = []
   const seen = new Set()
-  for (const track of tracks) {
-    const id = String(track?.id ?? '').trim()
+  for (const item of rawList) {
+    if (item?.media_type && item.media_type !== 'music') continue
+    const id = String(item?.item_id ?? item?.id ?? '').trim()
     if (!id || seen.has(id)) continue
     seen.add(id)
     list.push({
-      singer: joinArtists(track?.artists) || '未知歌手',
-      name: String(track?.name ?? '').trim() || `汽水音乐 ${id}`,
-      albumName: String(track?.album?.name ?? '').trim(),
-      albumId: String(track?.album?.id ?? '').trim(),
+      singer: extractArtist(item) || '未知歌手',
+      name: cleanText(item?.title ?? item?.name) || `汽水音乐 ${id}`,
+      albumName: cleanText(item?.collection_name ?? item?.album_name ?? item?.album?.name),
+      albumId: String(item?.collection_id ?? item?.album_id ?? item?.album?.id ?? '').trim(),
       source: 'soda',
-      interval: secToInterval(normalizeDuration(track?.duration)),
+      interval: secToInterval(normalizeDuration(item?.duration)),
       songmid: id,
-      img: buildImageUrl(track?.album?.url_cover ?? track?.album?.cover),
+      img: extractCover(item),
       lrc: null,
       types,
       _types,
       typeUrl: {},
     })
   }
-  return makeSearchResult({ list, page: p, limit: l, total: list.length, source: 'soda' })
+  return makeSearchResult({ list, page: p, limit: l, total: list.length, allPage: 1, source: 'soda' })
 }
 
 const parseMaybeJson = (value) => {
@@ -182,22 +160,7 @@ const collectPlayInfos = (node, out, depth = 0) => {
 }
 
 const fetchPlayInfo = async(trackId) => {
-  const params = {
-    track_id: trackId,
-    media_type: 'track',
-    aid: '386088',
-    device_platform: 'web',
-    channel: 'pc_web',
-  }
   const errors = []
-  try {
-    const body = await getJson(`${TRACK_V2_API}?${qs(params)}`, { headers: getHeaders(), timeout: TIMEOUT })
-    if (body && typeof body == 'object' && !body.status_code) return body
-    if (body?.status_code === 0) return body
-    errors.push(body?.status_info?.status_msg || `status_code=${body?.status_code}`)
-  } catch (err) {
-    errors.push(err?.message || 'track_v2 failed')
-  }
   try {
     const body = await getJson(`${SEO_TRACK_API}?${qs({ track_id: trackId, device_platform: 'web' })}`, {
       headers: getHeaders(),
@@ -208,6 +171,21 @@ const fetchPlayInfo = async(trackId) => {
     errors.push(body?.status_info?.status_msg || `status_code=${body?.status_code}`)
   } catch (err) {
     errors.push(err?.message || 'seo_track failed')
+  }
+  try {
+    const params = {
+      track_id: trackId,
+      media_type: 'track',
+      aid: '386088',
+      device_platform: 'web',
+      channel: 'pc_web',
+    }
+    const body = await getJson(`${TRACK_V2_API}?${qs(params)}`, { headers: getHeaders(), timeout: TIMEOUT })
+    if (body && typeof body == 'object' && !body.status_code) return body
+    if (body?.status_code === 0) return body
+    errors.push(body?.status_info?.status_msg || `status_code=${body?.status_code}`)
+  } catch (err) {
+    errors.push(err?.message || 'track_v2 failed')
   }
   throw new Error(`汽水音乐获取播放信息失败（${errors.join('；')}）`)
 }

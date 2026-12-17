@@ -13,7 +13,6 @@ import {
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
 const REFERER = 'https://www.ximalaya.com/'
 const SEARCH_API = 'https://www.ximalaya.com/revision/search'
-const PLAY_API = 'https://www.ximalaya.com/revision/play/v1/audio'
 const TIMEOUT = 12000
 
 const qs = (params) => Object.keys(params)
@@ -41,6 +40,24 @@ const normalizeDuration = (value) => {
   return duration > 100000 ? Math.round(duration / 1000) : Math.round(duration)
 }
 
+const getPlayUrls = (item) => {
+  const urls = []
+  const seen = new Set()
+  const candidates = [
+    item?.play_path_64,
+    item?.play_path_aacv164,
+    item?.play_path_32,
+    item?.play_path_aacv224,
+  ]
+  for (const candidate of candidates) {
+    const url = normalizeUrl(candidate)
+    if (!isHttpUrl(url) || seen.has(url)) continue
+    seen.add(url)
+    urls.push(url)
+  }
+  return urls
+}
+
 const search = async(str, page = 1, limit) => {
   const keyword = String(str ?? '').trim()
   const p = clampPage(page)
@@ -61,14 +78,16 @@ const search = async(str, page = 1, limit) => {
   }
   const response = body?.data?.result?.response ?? {}
   const rawList = Array.isArray(response?.docs) ? response.docs : []
-  const { types, _types } = buildTypes([{ type: '128k' }])
   const list = []
   const seen = new Set()
   for (const item of rawList) {
     const id = String(item?.id ?? item?.trackId ?? item?.track_id ?? '').trim()
     if (!id || seen.has(id)) continue
+    const playUrls = getPlayUrls(item)
+    if (!playUrls.length) continue
     seen.add(id)
-    const cover = normalizeUrl(item?.cover_path ?? item?.coverPath ?? item?.album_cover ?? item?.cover_url ?? '')
+    const { types, _types } = buildTypes([{ type: '128k', url: playUrls[0], urls: playUrls }])
+    const cover = normalizeUrl(item?.cover_path ?? item?.coverPath ?? item?.album_cover_path ?? item?.album_cover ?? item?.cover_url ?? '')
     list.push({
       singer: cleanText(item?.nickname ?? item?.announcer_name ?? item?.user_name ?? item?.anchor_name ?? '喜马拉雅') || '喜马拉雅',
       name: cleanText(item?.title ?? item?.trackName ?? item?.custom_title) || `喜马拉雅 ${id}`,
@@ -90,20 +109,15 @@ const search = async(str, page = 1, limit) => {
 }
 
 const getMusicUrl = async(songInfo, type) => {
-  const id = String(songInfo?.songmid ?? '').trim()
-  if (!id) throw new Error('喜马拉雅音频ID为空')
-  const body = await getJson(`${PLAY_API}?${qs({ id, ptype: '1' })}`, {
-    headers: { ...getHeaders(), Referer: `https://www.ximalaya.com/sound/${id}` },
-    timeout: TIMEOUT,
-  })
-  if (Number(body?.ret) !== 200) {
-    throw new Error(body?.msg || `喜马拉雅取链失败(${body?.ret ?? 'unknown'})`)
+  const meta = songInfo?._types?.['128k'] ?? songInfo?._types?.['320k'] ?? null
+  const urls = []
+  if (Array.isArray(meta?.urls)) urls.push(...meta.urls)
+  if (meta?.url) urls.push(meta.url)
+  for (const candidate of urls) {
+    const url = normalizeUrl(candidate)
+    if (isHttpUrl(url)) return { url, type: '128k' }
   }
-  const data = body?.data || {}
-  if (data.canPlay === false) throw new Error('喜马拉雅该音频暂不可播放')
-  const url = normalizeUrl(data.src)
-  if (!isHttpUrl(url)) throw new Error('喜马拉雅暂未获取到可用播放链接')
-  return { url, type: '128k' }
+  throw new Error('喜马拉雅该音频暂不可播放')
 }
 
 const ximalaya = {
