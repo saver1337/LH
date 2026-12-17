@@ -1,5 +1,5 @@
 LH Music Mobile
-Copyright 2026 savhc (modifications only)
+Copyright 2026 saver1337 (modifications only)
 
 This product is a derivative work (fork) based on:
 
@@ -12,8 +12,8 @@ Modification notice (required by Apache License 2.0, Section 4(b)):
 
     This fork rebrands the upstream project from "LX" to "LH", points
     repository / release / update-check links to this repository
-    (savhc/lh-music-mobile), removes upstream-specific distribution
-    channels, and contains further modifications by savhc.
+    (saver1337/LH), removes upstream-specific distribution
+    channels, and contains further modifications by saver1337.
     All upstream copyright, patent, trademark and attribution notices
     are retained.
 
@@ -42,4 +42,4 @@ License of this distribution:
     permissions and limitations under the License.
 
 Copyright holder of the modifications may be contacted at:
-    3663376913@qq.com
+    370294603+saver1337@users.noreply.github.com

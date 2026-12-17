@@ -1,13 +1,13 @@
-<p align="center"><a href="https://github.com/savhc/lh-music-mobile"><img width="200" src="https://github.com/savhc/lh-music-mobile/blob/master/doc/images/icon.png" alt="lh-music logo"></a></p>
+<p align="center"><a href="https://github.com/saver1337/LH"><img width="200" src="https://github.com/saver1337/LH/blob/main/doc/images/icon.png" alt="lh-music logo"></a></p>
 
 <h1 align="center">LH Music 移动版</h1>
 
 <p align="center">
-  <a href="https://github.com/savhc/lh-music-mobile/releases"><img src="https://img.shields.io/github/release/savhc/lh-music-mobile" alt="Release version"></a>
-  <a href="https://github.com/savhc/lh-music-mobile/actions"><img src="https://github.com/savhc/lh-music-mobile/workflows/Build/badge.svg" alt="Build status"></a>
-  <a href="https://github.com/facebook/react-native"><img src="https://img.shields.io/github/package-json/dependency-version/savhc/lh-music-mobile/react-native/master" alt="React native version"></a>
-  <!-- <a href="https://github.com/savhc/lh-music-mobile/releases"><img src="https://img.shields.io/github/downloads/savhc/lh-music-mobile/latest/total" alt="Downloads"></a> -->
-  <a href="https://github.com/savhc/lh-music-mobile"><img src="https://img.shields.io/github/license/savhc/lh-music-mobile" alt="License"></a>
+  <a href="https://github.com/saver1337/LH/releases"><img src="https://img.shields.io/github/release/saver1337/LH" alt="Release version"></a>
+  <a href="https://github.com/saver1337/LH/actions"><img src="https://github.com/saver1337/LH/workflows/Build/badge.svg" alt="Build status"></a>
+  <a href="https://github.com/facebook/react-native"><img src="https://img.shields.io/github/package-json/dependency-version/saver1337/LH/react-native/master" alt="React native version"></a>
+  <!-- <a href="https://github.com/saver1337/LH/releases"><img src="https://img.shields.io/github/downloads/saver1337/LH/latest/total" alt="Downloads"></a> -->
+  <a href="https://github.com/saver1337/LH"><img src="https://img.shields.io/github/license/saver1337/LH" alt="License"></a>
 </p>
 
 <p align="center">一个基于 React Native 开发的音乐软件，Fork 自 LX Music（洛雪音乐助手）移动版</p>
@@ -17,9 +17,9 @@
 ## 项目来源与 Fork 声明
 
 - 本项目是 [LX Music（洛雪音乐助手）移动版](https://github.com/lyswhut/lx-music-mobile) 的**第三方衍生版本（Fork）**，上游作者为 **lyswhut**，原始代码遵循 [Apache License 2.0](https://github.com/lyswhut/lx-music-mobile/blob/master/LICENSE) 发布。
-- 本仓库（[savhc/lh-music-mobile](https://github.com/savhc/lh-music-mobile)）由 **savhc** 独立维护，主要改动为品牌重命名（LX → LH）及后续少量修改，不代表上游项目，也未获得上游作者的授权、认可或背书。
+- 本仓库（[saver1337/LH](https://github.com/saver1337/LH)）由 **saver1337** 独立维护，主要改动为品牌重命名（LX → LH）及后续少量修改，不代表上游项目，也未获得上游作者的授权、认可或背书。
 - 本项目**不是** LX Music 官方版本，与 LY（洛雪）、Any Listen 等上游项目及其维护者**没有任何隶属、代理、赞助或合作关系**。
-- 上游原有的版权、专利、商标与署名声明均予以保留，详见 [NOTICE](https://github.com/savhc/lh-music-mobile/blob/master/NOTICE) 与 [LICENSE](https://github.com/savhc/lh-music-mobile/blob/master/LICENSE)。
+- 上游原有的版权、专利、商标与署名声明均予以保留，详见 [NOTICE](https://github.com/saver1337/LH/blob/main/NOTICE) 与 [LICENSE](https://github.com/saver1337/LH/blob/main/LICENSE)。
 
 ## AI 辅助开发（“氛围编程”）声明
 
@@ -44,9 +44,9 @@
 *上游桌面版项目地址：<https://github.com/lyswhut/lx-music-desktop>*<br>
 *上游项目发展调整与新项目计划：https://github.com/lyswhut/lx-music-desktop/issues/1912*
 
-软件变化请查看[更新日志](https://github.com/savhc/lh-music-mobile/blob/master/CHANGELOG.md)（历史记录与链接沿用上游原仓库）。
+软件变化请查看[更新日志](https://github.com/saver1337/LH/blob/main/CHANGELOG.md)（历史记录与链接沿用上游原仓库）。
 
-软件下载请查看 [GitHub Releases](https://github.com/savhc/lh-music-mobile/releases)。请只从本仓库的 Releases 下载安装包。
+软件下载请查看 [GitHub Releases](https://github.com/saver1337/LH/releases)。请只从本仓库的 Releases 下载安装包。
 
 使用常见问题请参阅**上游文档**（第三方内容，非本仓库维护）：[移动版常见问题](https://lyswhut.github.io/lx-music-doc/mobile/faq)。
 
@@ -66,7 +66,7 @@
 4. **版权数据**：使用过程中可能产生版权数据，其所有权不属于本项目。请务必在 **24 小时内**删除相关数据，并尊重版权、支持正版。
 5. **无担保**：本项目按 “AS IS” 现状提供，不附带任何明示或暗示的担保，包括但不限于适销性、特定用途适用性与不侵权担保。
 6. **责任限制**：在适用法律允许的最大范围内，维护者与贡献者不对因使用或无法使用本项目而产生的任何直接、间接、附带、特殊或后果性损害承担责任。
-7. **侵权处理**：若权利人认为本仓库内容侵犯其合法权益，请发送邮件至 **3663376913@qq.com**，说明具体内容与权利证明，我们将在核实后及时删除或修改相关内容。
+7. **侵权处理**：若权利人认为本仓库内容侵犯其合法权益，请发送邮件至 **370294603+saver1337@users.noreply.github.com**，说明具体内容与权利证明，我们将在核实后及时删除或修改相关内容。
 
 ## 贡献代码
 
@@ -85,21 +85,21 @@
 <!--
 ## 用户界面
 
-<p><img width="100%" src="https://github.com/savhc/lh-music-mobile/blob/master/doc/images/app.png" alt="lh-music mobile UI"></p> -->
+<p><img width="100%" src="https://github.com/saver1337/LH/blob/main/doc/images/app.png" alt="lh-music mobile UI"></p> -->
 
 ## 版权与许可
 
 - 原始项目版权归 **lyswhut** 及 LX Music 贡献者所有，遵循 Apache License 2.0。
-- 本 Fork 中由 **savhc** 作出的修改部分，版权归 savhc 所有，同样以 Apache License 2.0 发布。
-- 完整许可文本见 [LICENSE](https://github.com/savhc/lh-music-mobile/blob/master/LICENSE)，上游署名与修改说明见 [NOTICE](https://github.com/savhc/lh-music-mobile/blob/master/NOTICE)。
+- 本 Fork 中由 **saver1337** 作出的修改部分，版权归 saver1337 所有，同样以 Apache License 2.0 发布。
+- 完整许可文本见 [LICENSE](https://github.com/saver1337/LH/blob/main/LICENSE)，上游署名与修改说明见 [NOTICE](https://github.com/saver1337/LH/blob/main/NOTICE)。
 
 ## 项目协议
 
-本项目基于 [Apache License 2.0](https://github.com/savhc/lh-music-mobile/blob/master/LICENSE) 许可证发行，以下协议是对于 Apache License 2.0 的补充，如有冲突，以以下协议为准。
+本项目基于 [Apache License 2.0](https://github.com/saver1337/LH/blob/main/LICENSE) 许可证发行，以下协议是对于 Apache License 2.0 的补充，如有冲突，以以下协议为准。
 
 ---
 
-*词语约定：本协议中的“本项目”指 LH Music 移动版（由 savhc 维护的 LX Music 移动版衍生项目）；“使用者”指签署本协议的使用者；“官方音乐平台”指对本项目内置的包括酷我、酷狗、咪咕等音乐源的官方平台统称；“版权数据”指包括但不限于图像、音频、名字等在内的他人拥有所属版权的数据。*
+*词语约定：本协议中的“本项目”指 LH Music 移动版（由 saver1337 维护的 LX Music 移动版衍生项目）；“使用者”指签署本协议的使用者；“官方音乐平台”指对本项目内置的包括酷我、酷狗、咪咕等音乐源的官方平台统称；“版权数据”指包括但不限于图像、音频、名字等在内的他人拥有所属版权的数据。*
 
 ### 一、数据来源
 
@@ -145,4 +145,4 @@
 
 ---
 
-若对此有疑问请 mail to: 3663376913@qq.com
+若对此有疑问请 mail to: 370294603+saver1337@users.noreply.github.com

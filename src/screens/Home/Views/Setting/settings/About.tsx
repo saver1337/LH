@@ -20,25 +20,25 @@ export default memo(() => {
   const theme = useTheme()
   const t = useI18n()
   const openHomePage = () => {
-    void openUrl('https://github.com/savhc/lh-music-mobile#readme')
+    void openUrl('https://github.com/saver1337/LH#readme')
   }
   const openIssuePage = () => {
-    void openUrl('https://github.com/savhc/lh-music-mobile/issues?q=is%3Aissue+')
+    void openUrl('https://github.com/saver1337/LH/issues?q=is%3Aissue+')
   }
   const openGHReleasePage = () => {
-    void openUrl('https://github.com/savhc/lh-music-mobile/releases')
+    void openUrl('https://github.com/saver1337/LH/releases')
   }
   const openFAQPage = () => {
     void openUrl('https://lyswhut.github.io/lx-music-doc/mobile/faq')
   }
   // const openIssuesPage = () => {
-  //   openUrl('https://github.com/savhc/lh-music-mobile/issues')
+  //   openUrl('https://github.com/saver1337/LH/issues')
   // }
   const openPactModal = () => {
     showPactModal()
   }
   const openPartPage = () => {
-    void openUrl('https://github.com/savhc/lh-music-mobile#%E9%A1%B9%E7%9B%AE%E5%8D%8F%E8%AE%AE')
+    void openUrl('https://github.com/saver1337/LH#%E9%A1%B9%E7%9B%AE%E5%8D%8F%E8%AE%AE')
   }
 
   // const goToQQGroup = () => {
@@ -65,7 +65,7 @@ export default memo(() => {
       <View style={styles.part}>
         <Text style={styles.text} >本软件完全免费，代码已开源。开源地址：</Text>
         <TouchableOpacity onPress={openHomePage}>
-          <Text style={textLinkStyle}>https://github.com/savhc/lh-music-mobile</Text>
+          <Text style={textLinkStyle}>https://github.com/saver1337/LH</Text>
         </TouchableOpacity>
       </View>
       <View style={styles.part}>
@@ -112,7 +112,7 @@ export default memo(() => {
       </View>
       <View style={styles.part}>
         <Text style={styles.text}>By: </Text>
-        <Text style={styles.text}>savhc</Text>
+        <Text style={styles.text}>saver1337</Text>
       </View>
     </Section>
   )

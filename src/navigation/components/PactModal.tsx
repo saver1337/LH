@@ -18,7 +18,7 @@ const Content = () => {
   const theme = useTheme()
 
   const openHomePage = () => {
-    void openUrl('https://github.com/savhc/lh-music-mobile#readme')
+    void openUrl('https://github.com/saver1337/LH#readme')
   }
   const openLicensePage = () => {
     void openUrl('http://www.apache.org/licenses/LICENSE-2.0')

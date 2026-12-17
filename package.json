@@ -29,21 +29,21 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/savhc/lh-music-mobile.git"
+    "url": "git+https://github.com/saver1337/LH.git"
   },
   "keywords": [
     "music-player",
     "react-native-app"
   ],
   "author": {
-    "name": "savhc",
-    "email": "3663376913@qq.com"
+    "name": "saver1337",
+    "email": "370294603+saver1337@users.noreply.github.com"
   },
   "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/savhc/lh-music-mobile/issues"
+    "url": "https://github.com/saver1337/LH/issues"
   },
-  "homepage": "https://github.com/savhc/lh-music-mobile#readme",
+  "homepage": "https://github.com/saver1337/LH#readme",
   "dependencies": {
     "@craftzdog/react-native-buffer": "^6.1.2",
     "@react-native-async-storage/async-storage": "~2.1.2",

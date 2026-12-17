@@ -1,5 +1,5 @@
 import { httpGet } from '@/utils/request'
-import { author, name } from '../../package.json'
+import { name } from '../../package.json'
 import { downloadFile, stopDownload, temporaryDirectoryPath } from '@/utils/fs'
 import { getSupportedAbis, installApk } from '@/utils/nativeModules/utils'
 import { APP_PROVIDER_NAME } from '@/config/constant'
@@ -12,12 +12,13 @@ const abis = [
   'universal',
 ]
 
-// 仅使用本项目（savhc/lh-music-mobile）自己的发布信息
+// 仅使用本项目（saver1337/LH）自己的发布信息
+const REPO_PATH = 'saver1337/LH'
 const address = [
-  `https://raw.githubusercontent.com/${author.name}/${name}/master/publish/version.json`,
-  `https://cdn.jsdelivr.net/gh/${author.name}/${name}/publish/version.json`,
-  `https://fastly.jsdelivr.net/gh/${author.name}/${name}/publish/version.json`,
-  `https://gcore.jsdelivr.net/gh/${author.name}/${name}/publish/version.json`,
+  `https://raw.githubusercontent.com/${REPO_PATH}/main/publish/version.json`,
+  `https://cdn.jsdelivr.net/gh/${REPO_PATH}/publish/version.json`,
+  `https://fastly.jsdelivr.net/gh/${REPO_PATH}/publish/version.json`,
+  `https://gcore.jsdelivr.net/gh/${REPO_PATH}/publish/version.json`,
 ]
 
 
@@ -65,7 +66,7 @@ let apkSavePath
 
 export const downloadNewVersion = async(version, onDownload = noop) => {
   const abi = await getTargetAbi()
-  const url = `https://github.com/${author.name}/${name}/releases/download/v${version}/${name}-v${version}-${abi}.apk`
+  const url = `https://github.com/${REPO_PATH}/releases/download/v${version}/${name}-v${version}-${abi}.apk`
   let savePath = temporaryDirectoryPath + '/lh-music-mobile.apk'
 
   if (downloadJobId) stopDownload(downloadJobId)
