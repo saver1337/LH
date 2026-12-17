@@ -11,7 +11,7 @@ import settingState from '@/store/setting/state'
 import { requestMsg } from '@/utils/message'
 import BackgroundTimer from 'react-native-background-timer'
 import { apis } from '@/utils/musicSdk/api-source'
-import { findRaceError, staircaseRace, type RaceTask } from './dispatcher'
+import { findRaceError, staircaseRace, withTimeout, type RaceTask } from './dispatcher'
 
 
 const getOtherSourcePromises = new Map()
@@ -348,6 +348,9 @@ export const getOnlineOtherSourceMusicUrlFast = async({ musicInfos, quality, onT
   return winner.value
 }
 
+/** 原源取链超时，超时/任意错误都触发换源 */
+const ORIGINAL_URL_TIMEOUT = 8_000
+
 /** 原源取链期间预取替代源搜索的延迟，正常播放（600ms 内出链）不会触发额外搜索 */
 const SEARCH_PREFETCH_DELAY = 600
 
@@ -423,26 +426,26 @@ export const handleGetOnlineMusicUrl = async({ musicInfo, quality, onToggleSourc
     prefetchTimer = null
   }
 
-  return reqPromise.then(({ url, type }: { url: string, type: LH.Quality }) => {
-    clearPrefetch()
-    return { musicInfo, url, quality: type, isFromCache: false }
-  }).catch(async(err: any) => {
-    console.log(err)
-    if (err.message == requestMsg.tooManyRequests) {
+  return withTimeout(reqPromise, ORIGINAL_URL_TIMEOUT, `origin_${musicInfo.source}`)
+    .then(({ url, type }: { url: string, type: LH.Quality }) => {
       clearPrefetch()
-      throw err
-    }
-    onToggleSource()
-    const otherSource = await startPrefetch()
-    if (!otherSource.length) throw err
-    return getOnlineOtherSourceMusicUrlFast({
-      musicInfos: [...otherSource],
-      onToggleSource,
-      quality,
-      isRefresh,
-      retryedSource: [musicInfo.source],
+      // 空链接/非法链接同样按失败处理，触发换源
+      if (typeof url != 'string' || !/^https?:/.test(url)) throw new Error(requestMsg.fail)
+      return { musicInfo, url, quality: type, isFromCache: false }
+    }).catch(async(err: unknown) => {
+      // 任何错误（含超时、限流、空链接）都触发换源
+      console.log(err)
+      onToggleSource()
+      const otherSource = await startPrefetch()
+      if (!otherSource.length) throw err instanceof Error ? err : new Error(String(err))
+      return getOnlineOtherSourceMusicUrlFast({
+        musicInfos: [...otherSource],
+        onToggleSource,
+        quality,
+        isRefresh,
+        retryedSource: [musicInfo.source],
+      })
     })
-  })
 }
 
 

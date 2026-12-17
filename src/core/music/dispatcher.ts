@@ -73,7 +73,7 @@ export const findRaceError = (error: unknown, message: string): Error | null => 
   return hit instanceof Error ? hit : null
 }
 
-const withTimeout = async<T>(promise: Promise<T>, timeout: number, key: string): Promise<T> => {
+export const withTimeout = async<T>(promise: Promise<T>, timeout: number, key: string): Promise<T> => {
   return await new Promise<T>((resolve, reject) => {
     let timer: number | null = BackgroundTimer.setTimeout(() => {
       timer = null
@@ -154,7 +154,8 @@ export const staircaseRace = async<T>(tasks: Array<RaceTask<T>>, options: RaceOp
       }
       const { task, index } = runnable[cursor++]
       active++
-      void withTimeout(task.run(), timeout, task.key).then((value) => {
+      // run 同步抛错也转成 rejection，避免竞速挂死
+      void withTimeout(Promise.resolve().then(async() => await task.run()), timeout, task.key).then((value) => {
         active--
         if (settled) return
         if (value == null) {
