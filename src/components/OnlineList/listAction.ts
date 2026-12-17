@@ -35,8 +35,8 @@ export const handleShare = (musicInfo: LH.Music.MusicInfoOnline) => {
 }
 
 export const handleShowMusicSourceDetail = async(minfo: LH.Music.MusicInfoOnline) => {
-  const url = musicSdk[minfo.source as LH.OnlineSource]?.getMusicDetailPageUrl(toOldMusicInfo(minfo))
-  if (!url) return
+  const url: unknown = musicSdk[minfo.source as LH.OnlineSource]?.getMusicDetailPageUrl(toOldMusicInfo(minfo))
+  if (typeof url != 'string' || !url) return
   void openUrl(url)
 }
 
